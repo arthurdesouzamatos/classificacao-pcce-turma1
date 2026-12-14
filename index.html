@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classificação · PCCE Turma 1</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="conteudo">
+      <div>
+        <h1>Classificação · PCCE Turma 1</h1>
+        <p>Regulamento da AESP (recuperações) + nota do concurso + provão, com reserva de vagas</p>
+      </div>
+      <div></div>
+    </div>
+  </header>
+  <div class="aviso-simulacao" role="note">
+    <div class="conteudo"><strong>⚠ Simulação.</strong> Esta lista <strong>não é oficial</strong> e <strong>não vincula a administração</strong>. Ela é montada com dados informados pelos candidatos e com listas já publicadas, e serve só para acompanhamento. Vale sempre o resultado publicado pelos órgãos oficiais.</div>
+  </div>
+
+  <main class="conteudo">
+    <div class="barra">
+      <div class="filtros" id="filtros">
+        <button data-f="" class="ativo">Todos</button>
+        <button data-f="AC">Ampla</button>
+        <button data-f="NEGRO">Cota negro</button>
+        <button data-f="PCD">Cota PcD</button>
+        <button data-f="pendente">Não cadastrados</button>
+      </div>
+      <input type="search" id="busca" class="busca" placeholder="Buscar nome ou inscrição...">
+    </div>
+
+    <div id="aviso" class="oculto"></div>
+    <div class="resumo" id="resumo"></div>
+
+    <ul class="cartoes-celular" id="cartoes"></ul>
+    <div class="tabela-caixa so-computador">
+      <table>
+        <thead>
+          <tr>
+            <th class="num">Class.</th>
+            <th>Nome</th>
+            <th>Inscrição</th>
+            <th>Segmento</th>
+            <th>Vaga</th>
+            <th class="num">Concurso</th>
+            <th class="num">Provão</th>
+            <th class="num">Soma</th>
+            <th class="num" title="Disciplinas com nota abaixo de 7 no provão (lista oficial)">Recup.</th>
+            <th class="num" title="Posição só pela nota, sem cotas">Geral</th>
+          </tr>
+        </thead>
+        <tbody id="corpo"><tr><td colspan="10" class="mudo">Carregando...</td></tr></tbody>
+      </table>
+    </div>
+    <p class="mudo" id="atualizado"></p>
+
+    <details class="regras">
+      <summary>Como a classificação é calculada</summary>
+      <ul>
+        <li><strong>Regulamento da AESP</strong>: "serão primeiramente classificados os aprovados sem recuperação, em seguida, os aprovados com recuperação em uma, duas, três, quatro e cinco disciplinas".
+          Por isso a lista é feita em blocos: primeiro quem passou direto, depois quem reprovou em 1 disciplina, depois em 2, e assim por diante. <strong>Ninguém passa à frente de um bloco anterior, mesmo com nota maior.</strong></li>
+        <li><strong>Recuperações</strong> = disciplinas em que a pessoa ficou de recuperação (nota abaixo de 7 no provão), como ela informou no cadastro. Para quem ainda não se cadastrou, vale o número das notas oficiais do Comunicado 284/2026.</li>
+        <li>As listas oficiais (nota do concurso, cota, notas do provão) são ligadas a cada pessoa <strong>pelo nome</strong>. Por isso, cadastre o nome completo, como na inscrição do concurso.</li>
+        <li><strong>Não cadastrados</strong>: quem está na lista oficial do provão com 7 ou mais (antes da recuperação) já aparece, com a nota do concurso e a cota oficiais. A nota do provão é a pós-recuperação da lista que circulou no grupo. Se a pessoa não está nela, é uma <strong>estimativa</strong>: a nota de antes da recuperação, contando 10 em cada disciplina que estava abaixo de 7 (foi o que aconteceu na grande maioria dos casos conhecidos). Quando a pessoa se cadastra, a nota nova (depois da recuperação) substitui a antiga e a classificação é refeita. A turma complementar não entra nesta lista.</li>
+        <li><strong>Tipo de vaga</strong>: o oficial, do resultado final do concurso. Quem cadastrar outro é avisado para corrigir.</li>
+        <li><strong>Nota do concurso</strong>: a oficial, do resultado final (Comunicado 170/2026), para quem está nessa lista. Quem cadastrar outra nota recebe um aviso para corrigir, e a lista usa a oficial (marcado com <span class="selo perigo">⚠ corrigir nota</span>).</li>
+        <li><strong>Soma</strong> = nota do concurso + nota do provão do curso de formação (para quem fez recuperação, a nota de depois da recuperação).</li>
+        <li><strong>Ordem dentro do bloco</strong>: maior soma primeiro. Empate: maior nota do concurso; persistindo, quem se cadastrou antes.</li>
+        <li><strong>Reserva de vagas</strong> (20% negros, 5% PcD): as posições 3ª, 8ª, 13ª, 18ª... (a cada 5) são de cota negro, e as posições 5ª, 21ª, 41ª, 61ª... são de cota PcD.
+          A contagem recomeça em cada bloco. Nelas entra o cotista mais bem colocado que ainda não foi classificado. Nas demais posições entra o melhor restante, de qualquer segmento.</li>
+        <li>Cotista com nota para a ampla entra pela ampla, e a coluna <em>Vaga</em> mostra "Ampla (cotista negro)" ou "Ampla (cotista PcD)". A posição e a contagem entre os cotistas não mudam. Posição de cota sem cotista restante vai para a ampla.</li>
+        <li>É a mesma regra da lista oficial da OIP/PCCE 2026, conferida posição por posição. Mesmo assim, os dados são <strong>informados pelos próprios candidatos</strong>, e esta lista não é oficial.</li>
+      </ul>
+    </details>
+  </main>
+
+  <script src="comum.js"></script>
+  <script src="dados.js"></script>
+  <script>
+    const SEGUNDOS = 30;
+    const destaque = new URLSearchParams(location.search).get('inscricao');
+    let candidatos = [];
+    let filtro = '';
+
+    document.getElementById('filtros').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      filtro = b.dataset.f;
+      for (const x of document.querySelectorAll('#filtros button')) x.classList.toggle('ativo', x === b);
+      desenhar();
+    });
+    document.getElementById('busca').addEventListener('input', desenhar);
+
+    const textoRec = (n) => (n == null ? '<strong>recuperação não informada</strong>' : n ? `recuperação em ${n} disciplina${n > 1 ? 's' : ''}` : 'sem recuperação');
+
+    // cadastro com nota do concurso diferente da oficial (a lista já usa a oficial)
+    const marcaNota = (c) => [
+      c.cadastrado ? '' : ` <span class="selo pendente" title="Está na lista oficial, mas ainda não se cadastrou. ${c.provaoFonte === 'grupo' ? 'Provão pós-recuperação da lista do grupo.' : 'Provão estimado: 10 em cada disciplina que estava abaixo de 7.'}">não cadastrado</span>`,
+      c.corrigirNota ? ` <span class="selo perigo" title="A nota do concurso cadastrada é diferente da oficial (Comunicado 170/2026). A lista já usa a oficial. Corrija no cadastro.">⚠ corrigir nota</span>` : '',
+      c.corrigirCota ? ` <span class="selo perigo" title="O tipo de vaga cadastrado é diferente do oficial (Comunicado 170/2026). A lista já usa o oficial. Corrija no cadastro.">⚠ corrigir cota</span>` : ''
+    ].join('');
+
+    function desenhar() {
+      const termo = simples(document.getElementById('busca').value.trim());
+      const lista = candidatos.filter((c) =>
+        (!filtro || (filtro === 'pendente' ? !c.cadastrado : c.tipoVaga === filtro)) &&
+        (!termo || simples(c.nome).includes(termo) || (c.inscricao ?? '').includes(termo)));
+
+      const conta = (t) => candidatos.filter((c) => c.tipoVaga === t).length;
+      document.getElementById('resumo').innerHTML = `
+        <div><strong>${candidatos.length}</strong><span>na lista</span></div>
+        <div><strong>${candidatos.filter((c) => !c.cadastrado).length}</strong><span>ainda não cadastrados</span></div>
+        <div><strong>${conta('AC')}</strong><span>ampla concorrência</span></div>
+        <div><strong>${conta('NEGRO')}</strong><span>cota negro</span></div>
+        <div><strong>${conta('PCD')}</strong><span>cota PcD</span></div>`;
+
+      document.getElementById('corpo').innerHTML = lista.length
+        ? lista.map((c) => `
+          <tr class="${c.inscricao === destaque ? 'destaque eu' : ''} ${c.cadastrado ? '' : 'nao-cadastrado'}">
+            <td class="num pos">${c.classificacao}º</td>
+            <td class="nome">${esc(c.nome)}${marcaNota(c)}</td>
+            <td>${c.inscricao ? esc(c.inscricao) : '<span class="mudo">—</span>'}</td>
+            <td>${SEGMENTO[c.tipoVaga]}${c.tipoVaga !== 'AC' ? ` <span class="mudo">(${c.posicaoSegmento}º)</span>` : ''}</td>
+            <td><span class="selo ${c.vagaOcupada}">${rotuloVaga(c)}</span></td>
+            <td class="num">${nota(c.notaConcurso)}</td>
+            <td class="num">${nota(c.notaProvao)}${c.cadastrado ? '' : `<br><span class="mudo" style="font-size:.75rem">${c.provaoFonte === 'grupo' ? 'lista do grupo' : 'estimativa'}</span>`}</td>
+            <td class="num"><strong>${nota(c.soma)}</strong></td>
+            <td class="num">${c.recuperacoes == null ? '<span class="selo NEGRO" title="Não informou; fica no fim da lista até informar">?</span>' : c.recuperacoes || '<span class="mudo">—</span>'}</td>
+            <td class="num mudo">${c.ordemGeral}º</td>
+          </tr>`).join('')
+        : `<tr><td colspan="10" class="mudo">${candidatos.length ? 'Ninguém encontrado.' : 'Ninguém se cadastrou ainda.'}</td></tr>`;
+
+      // celular: um cartão por candidato
+      document.getElementById('cartoes').innerHTML = lista.length
+        ? lista.map((c) => `
+          <li class="${c.inscricao === destaque ? 'destaque eu' : ''} ${c.cadastrado ? '' : 'nao-cadastrado'}">
+            <span class="pos">${c.classificacao}º</span>
+            <div class="info">
+              <div class="nome">${esc(c.nome)}${marcaNota(c)}</div>
+              <div class="mudo">${c.inscricao ? `Insc. ${esc(c.inscricao)} · ` : ''}${SEGMENTO[c.tipoVaga]}${c.tipoVaga !== 'AC' ? ` (${c.posicaoSegmento}º)` : ''} · geral ${c.ordemGeral}º</div>
+              <div class="mudo">Concurso ${nota(c.notaConcurso)} + provão ${nota(c.notaProvao)}${c.cadastrado ? '' : c.provaoFonte === 'grupo' ? ' (lista do grupo)' : ' (estimativa)'} · ${textoRec(c.recuperacoes)}</div>
+            </div>
+            <div class="dir">
+              <strong>${nota(c.soma)}</strong>
+              <span class="selo ${c.vagaOcupada}">${rotuloVaga(c)}</span>
+            </div>
+          </li>`).join('')
+        : `<li class="mudo">${candidatos.length ? 'Ninguém encontrado.' : 'Ninguém se cadastrou ainda.'}</li>`;
+    }
+
+    candidatos = DADOS.candidatos;
+    desenhar();
+    const quando = new Date(DADOS.atualizadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+    document.getElementById('atualizado').textContent = `Retrato da lista em ${quando}. Esta página não se atualiza sozinha.`;
+    const meu = [...document.querySelectorAll('.eu')].find((el) => el.offsetParent !== null);
+    if (destaque && meu) meu.scrollIntoView({ block: 'center' });
+  </script>
+</body>
+</html>
