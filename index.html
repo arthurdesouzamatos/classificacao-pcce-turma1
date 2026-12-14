@@ -98,7 +98,7 @@
 
     // cadastro com nota do concurso diferente da oficial (a lista já usa a oficial)
     const marcaNota = (c) => [
-      c.cadastrado ? '' : ` <span class="selo pendente" title="Está na lista oficial, mas ainda não se cadastrou. ${c.provaoFonte === 'grupo' ? 'Provão pós-recuperação da lista do grupo.' : 'Provão estimado: 10 em cada disciplina que estava abaixo de 7.'}">não cadastrado</span>`,
+      '',
       c.corrigirNota ? ` <span class="selo perigo" title="A nota do concurso cadastrada é diferente da oficial (Comunicado 170/2026). A lista já usa a oficial. Corrija no cadastro.">⚠ corrigir nota</span>` : '',
       c.corrigirCota ? ` <span class="selo perigo" title="O tipo de vaga cadastrado é diferente do oficial (Comunicado 170/2026). A lista já usa o oficial. Corrija no cadastro.">⚠ corrigir cota</span>` : ''
     ].join('');
