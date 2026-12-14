@@ -119,7 +119,7 @@
 
       document.getElementById('corpo').innerHTML = lista.length
         ? lista.map((c) => `
-          <tr class="${c.inscricao === destaque ? 'destaque eu' : ''} ${c.cadastrado ? '' : 'nao-cadastrado'}">
+          <tr class="${destaque && c.inscricao === destaque ? 'destaque eu' : ''} ${c.cadastrado ? '' : 'nao-cadastrado'}">
             <td class="num pos">${c.classificacao}º</td>
             <td class="nome">${esc(c.nome)}${marcaNota(c)}</td>
             <td>${c.inscricao ? esc(c.inscricao) : '<span class="mudo">—</span>'}</td>
@@ -136,7 +136,7 @@
       // celular: um cartão por candidato
       document.getElementById('cartoes').innerHTML = lista.length
         ? lista.map((c) => `
-          <li class="${c.inscricao === destaque ? 'destaque eu' : ''} ${c.cadastrado ? '' : 'nao-cadastrado'}">
+          <li class="${destaque && c.inscricao === destaque ? 'destaque eu' : ''} ${c.cadastrado ? '' : 'nao-cadastrado'}">
             <span class="pos">${c.classificacao}º</span>
             <div class="info">
               <div class="nome">${esc(c.nome)}${marcaNota(c)}</div>
